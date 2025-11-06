@@ -2,10 +2,11 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Real-Time Chat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Мобильный Чат</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        /* CSS Variables for theming */
         :root {
             --bg-primary: #ffffff;
             --bg-secondary: #f8f9fa;
@@ -22,6 +23,8 @@
             --online-indicator: #28a745;
             --error-color: #ff4444;
             --success-color: #00C851;
+            --safe-area-inset-top: env(safe-area-inset-top);
+            --safe-area-inset-bottom: env(safe-area-inset-bottom);
         }
 
         [data-theme="dark"] {
@@ -37,815 +40,707 @@
             --message-bg-other: #242526;
             --border-color: #3e4042;
             --shadow-color: rgba(0, 0, 0, 0.3);
-            --online-indicator: #28a745;
-            --error-color: #ff4444;
-            --success-color: #00C851;
         }
 
+        /* Reset and base styles */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+            -webkit-tap-highlight-color: transparent;
         }
-        
+
         body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-        
-        .chat-container {
-            width: 100%;
-            max-width: 1000px;
-            height: 90vh;
-            background-color: var(--bg-primary);
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            display: flex;
+            height: 100dvh; /* Dynamic viewport height for mobile */
+            padding: 0;
             overflow: hidden;
+            position: fixed;
+            width: 100%;
         }
-        
-        /* Стили для боковой панели пользователей */
-        .users-sidebar {
-            width: 300px;
-            background-color: var(--bg-secondary);
-            border-right: 1px solid var(--border-color);
+
+        /* Mobile-first container */
+        .app-container {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
             display: flex;
             flex-direction: column;
-        }
-        
-        .sidebar-header {
-            padding: 20px;
-            background-color: var(--bg-secondary);
-            border-bottom: 1px solid var(--border-color);
-            text-align: center;
             position: relative;
         }
-        
-        .sidebar-header h2 {
-            color: var(--accent-color);
-            margin-bottom: 10px;
+
+        /* Header - optimized for mobile */
+        .chat-header {
+            padding: 12px 16px;
+            padding-top: calc(12px + var(--safe-area-inset-top));
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 60px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
-        
-        .theme-toggle {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: none;
-            border: none;
-            color: var(--text-secondary);
-            cursor: pointer;
-            font-size: 1.2rem;
-        }
-        
-        .user-info {
+
+        .header-left {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 15px;
-            background-color: var(--bg-tertiary);
-            border-bottom: 1px solid var(--border-color);
+            flex: 1;
         }
-        
+
+        .back-button {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--accent-color);
+            padding: 8px;
+            margin: -8px;
+            display: none;
+        }
+
         .user-avatar {
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #667eea, #764ba2);
+            background: linear-gradient(135deg, var(--accent-color), #764ba2);
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
             font-weight: bold;
+            font-size: 1.1rem;
         }
-        
-        .user-name {
-            font-weight: 600;
+
+        .chat-info h2 {
             font-size: 1.1rem;
             color: var(--text-primary);
+            margin-bottom: 2px;
         }
-        
-        .online-users {
-            padding: 15px;
-            flex: 1;
-            overflow-y: auto;
-        }
-        
-        .online-users h3 {
-            margin-bottom: 15px;
-            color: var(--text-secondary);
-            font-size: 1rem;
-        }
-        
-        .user-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            transition: background-color 0.2s;
-        }
-        
-        .user-item:hover {
-            background-color: var(--bg-tertiary);
-        }
-        
-        .user-status {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background-color: var(--online-indicator);
-        }
-        
-        /* Стили для области чата */
-        .chat-area {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .chat-header {
-            padding: 15px 20px;
-            background-color: var(--bg-tertiary);
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .chat-info h3 {
-            font-weight: 600;
-            font-size: 1.2rem;
-            margin-bottom: 5px;
-            color: var(--text-primary);
-        }
-        
+
         .chat-info p {
+            font-size: 0.8rem;
             color: var(--text-secondary);
-            font-size: 0.85rem;
         }
-        
-        .chat-actions {
+
+        .header-actions {
             display: flex;
-            gap: 15px;
+            gap: 16px;
             color: var(--text-secondary);
         }
-        
-        .chat-actions i {
-            cursor: pointer;
+
+        .header-actions i {
             font-size: 1.2rem;
+            padding: 8px;
         }
-        
+
+        /* Messages area - optimized for touch */
         .messages-container {
             flex: 1;
-            padding: 20px;
-            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
-            background-size: cover;
             overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+            padding: 16px;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.02"><rect width="100" height="100" fill="gray"/></svg>');
+            background-size: 20px 20px;
+            -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+            scroll-behavior: smooth;
         }
 
         [data-theme="dark"] .messages-container {
             background-image: none;
             background-color: var(--bg-primary);
         }
-        
+
         .message {
-            max-width: 70%;
-            padding: 10px 15px;
+            max-width: 85%;
+            margin-bottom: 12px;
+            padding: 12px 16px;
             border-radius: 18px;
             position: relative;
-            animation: fadeIn 0.3s ease;
+            animation: messageSlide 0.3s ease-out;
             word-wrap: break-word;
+            line-height: 1.4;
         }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
-        
+
         .my-message {
-            align-self: flex-end;
-            background-color: var(--message-bg-my);
-            border-bottom-right-radius: 5px;
+            margin-left: auto;
+            background: var(--message-bg-my);
+            border-bottom-right-radius: 6px;
         }
-        
+
         .their-message {
-            align-self: flex-start;
-            background-color: var(--message-bg-other);
-            border-bottom-left-radius: 5px;
+            margin-right: auto;
+            background: var(--message-bg-other);
+            border-bottom-left-radius: 6px;
             box-shadow: 0 1px 2px var(--shadow-color);
         }
-        
+
         .message-sender {
             font-weight: 600;
-            font-size: 0.85rem;
-            margin-bottom: 5px;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
             color: var(--accent-color);
         }
-        
+
         .message-text {
-            margin-bottom: 5px;
+            font-size: 0.95rem;
             color: var(--text-primary);
         }
-        
+
         .message-time {
             font-size: 0.7rem;
             color: var(--text-tertiary);
             text-align: right;
+            margin-top: 4px;
         }
 
         .system-message {
-            align-self: center;
-            background-color: var(--bg-tertiary);
-            color: var(--text-secondary);
-            font-style: italic;
-            max-width: 80%;
             text-align: center;
-            padding: 8px 15px;
-            border-radius: 15px;
-            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin: 16px 0;
+            font-style: italic;
         }
-        
+
+        /* Input area - mobile optimized */
         .input-container {
-            padding: 15px;
-            background-color: var(--bg-tertiary);
+            padding: 12px 16px;
+            padding-bottom: calc(12px + var(--safe-area-inset-bottom));
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
+            position: sticky;
+            bottom: 0;
         }
-        
+
         .input-actions {
             display: flex;
-            gap: 15px;
+            gap: 16px;
             color: var(--text-secondary);
-            font-size: 1.2rem;
         }
-        
+
         .input-actions i {
-            cursor: pointer;
+            font-size: 1.3rem;
+            padding: 8px;
         }
-        
+
         .message-input {
             flex: 1;
-            padding: 12px 15px;
+            padding: 12px 16px;
             border: none;
-            border-radius: 20px;
-            outline: none;
-            font-size: 1rem;
-            background-color: var(--bg-primary);
+            border-radius: 24px;
+            background: var(--bg-primary);
             color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            min-height: 44px; /* Minimum touch target size */
         }
-        
+
         .message-input::placeholder {
             color: var(--text-tertiary);
         }
 
-        .message-input:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-        
         .send-button {
-            background-color: var(--accent-color);
+            background: var(--accent-color);
             color: white;
             border: none;
             border-radius: 50%;
-            width: 45px;
-            height: 45px;
+            width: 44px;
+            height: 44px;
             display: flex;
-            justify-content: center;
             align-items: center;
-            cursor: pointer;
-            transition: background-color 0.2s;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
         }
 
-        .send-button:disabled {
-            background-color: var(--text-tertiary);
-            cursor: not-allowed;
-        }
-        
-        .send-button:hover:not(:disabled) {
-            background-color: var(--accent-hover);
-        }
-        
-        .send-button:active:not(:disabled) {
+        .send-button:active {
             transform: scale(0.95);
+            background: var(--accent-hover);
         }
-        
-        /* Окно входа */
+
+        /* Login screen - mobile optimized */
         .login-overlay {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(0, 0, 0, 0.8);
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
+            padding: 20px;
             z-index: 1000;
         }
-        
+
         .login-container {
             background: var(--bg-primary);
-            border-radius: 12px;
-            padding: 30px;
-            width: 90%;
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
             max-width: 400px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
-        
+
         .login-header {
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
-        
-        .login-header h2 {
+
+        .login-header h1 {
             color: var(--accent-color);
-            margin-bottom: 10px;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
         }
 
         .login-header p {
             color: var(--text-secondary);
-        }
-
-        .server-info {
-            background-color: var(--bg-tertiary);
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border-left: 4px solid var(--accent-color);
-        }
-
-        .server-info h4 {
-            color: var(--accent-color);
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .server-info p {
-            color: var(--text-secondary);
             font-size: 0.9rem;
-            line-height: 1.4;
         }
-        
-        .login-form {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-        
+
         .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
+            margin-bottom: 16px;
         }
-        
+
         .form-group label {
-            font-weight: 500;
+            display: block;
+            margin-bottom: 6px;
             color: var(--text-primary);
+            font-weight: 500;
+            font-size: 0.9rem;
         }
-        
-        .form-group input, .form-group select {
-            padding: 12px 15px;
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 12px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
             font-size: 1rem;
             outline: none;
-            transition: border 0.3s;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
+            min-height: 48px;
         }
-        
-        .form-group input:focus, .form-group select:focus {
-            border-color: var(--accent-color);
-        }
-        
+
         .login-button {
+            width: 100%;
             background: var(--accent-color);
             color: white;
             border: none;
-            border-radius: 8px;
-            padding: 12px;
+            border-radius: 12px;
+            padding: 16px;
             font-size: 1rem;
             font-weight: 600;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: background 0.3s;
+            margin-top: 8px;
+            transition: background 0.2s ease;
         }
-        
-        .login-button:hover {
+
+        .login-button:active {
             background: var(--accent-hover);
         }
 
-        /* Адаптивность */
+        /* Typing indicator */
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background: var(--message-bg-other);
+            border-radius: 18px;
+            margin-bottom: 12px;
+            width: fit-content;
+            border-bottom-left-radius: 6px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-tertiary);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0.8); }
+            40% { transform: scale(1); }
+        }
+
+        /* Mobile-specific optimizations */
         @media (max-width: 768px) {
-            .chat-container {
-                height: 100vh;
+            .app-container {
                 border-radius: 0;
             }
-            
-            .users-sidebar {
-                width: 80px;
+
+            .chat-header {
+                padding: 12px;
+                padding-top: calc(12px + var(--safe-area-inset-top));
             }
-            
-            .sidebar-header h2, .user-name, .online-users h3, .user-item span {
+
+            .messages-container {
+                padding: 12px;
+            }
+
+            .input-container {
+                padding: 12px;
+                padding-bottom: calc(12px + var(--safe-area-inset-bottom));
+            }
+
+            .message {
+                max-width: 90%;
+                padding: 10px 14px;
+            }
+
+            .input-actions {
+                gap: 12px;
+            }
+
+            /* Hide less important elements on mobile */
+            .header-actions i:not(.fa-phone):not(.fa-video) {
                 display: none;
             }
-            
-            .user-info, .user-item {
-                justify-content: center;
+        }
+
+        /* Very small screens */
+        @media (max-width: 360px) {
+            .login-container {
+                padding: 20px;
             }
-            
+
+            .chat-header {
+                padding: 10px;
+                padding-top: calc(10px + var(--safe-area-inset-top));
+            }
+
+            .messages-container {
+                padding: 10px;
+            }
+
             .message {
-                max-width: 85%;
+                max-width: 95%;
+                padding: 8px 12px;
             }
         }
 
-        .connection-status {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            margin-bottom: 15px;
+        /* Landscape orientation */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .chat-header {
+                padding: 8px 16px;
+            }
+
+            .messages-container {
+                padding: 8px 16px;
+            }
+
+            .input-container {
+                padding: 8px 16px;
+            }
+
+            .message {
+                margin-bottom: 8px;
+                padding: 8px 12px;
+            }
         }
 
-        .connection-status.connected {
-            background-color: rgba(0, 200, 81, 0.1);
-            color: var(--success-color);
+        /* Prevent zoom on input focus for iOS */
+        @media screen and (max-width: 768px) {
+            input, select, textarea {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
         }
 
-        .connection-status.disconnected {
-            background-color: rgba(255, 68, 68, 0.1);
-            color: var(--error-color);
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            animation: pulse 2s infinite;
-        }
-
-        .connected .status-dot {
-            background-color: var(--success-color);
-        }
-
-        .disconnected .status-dot {
-            background-color: var(--error-color);
-        }
-
-        @keyframes pulse {
-            0% { opacity: 1; }
-            50% { opacity: 0.5; }
-            100% { opacity: 1; }
+        /* High DPI screens optimization */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .message {
+                -webkit-font-smoothing: antialiased;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- Окно входа -->
+    <!-- Login Screen -->
     <div class="login-overlay" id="loginOverlay">
         <div class="login-container">
             <div class="login-header">
-                <h2>Real-Time P2P Chat</h2>
+                <h1>💬 Мобильный Чат</h1>
                 <p>Общайтесь в реальном времени</p>
             </div>
-            
-            <div class="server-info">
-                <h4><i class="fas fa-info-circle"></i> Как работает этот чат</h4>
-                <p>Это полностью клиентский чат, который использует localStorage для хранения сообщений. Все данные сохраняются в вашем браузере.</p>
+            <div class="form-group">
+                <label for="username">Ваше имя</label>
+                <input type="text" id="username" placeholder="Введите ваше имя" autocomplete="name">
             </div>
-
-            <div class="connection-status connected" id="connectionStatus">
-                <div class="status-dot"></div>
-                <span>Чат готов к работе</span>
+            <div class="form-group">
+                <label for="userAvatar">Цвет аватара</label>
+                <select id="userAvatar">
+                    <option value="#667eea">Синий</option>
+                    <option value="#ff6b6b">Красный</option>
+                    <option value="#43a047">Зеленый</option>
+                    <option value="#ab47bc">Фиолетовый</option>
+                    <option value="#ffa726">Оранжевый</option>
+                </select>
             </div>
-            
-            <div class="login-form">
-                <div class="form-group">
-                    <label for="username">Ваше имя</label>
-                    <input type="text" id="username" placeholder="Введите ваше имя">
-                </div>
-                <div class="form-group">
-                    <label for="userAvatar">Цвет аватара</label>
-                    <select id="userAvatar">
-                        <option value="#667eea">Синий</option>
-                        <option value="#ff6b6b">Красный</option>
-                        <option value="#43a047">Зеленый</option>
-                        <option value="#ab47bc">Фиолетовый</option>
-                        <option value="#ffa726">Оранжевый</option>
-                        <option value="#26c6da">Бирюзовый</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="roomCode">Код комнаты (опционально)</label>
-                    <input type="text" id="roomCode" placeholder="Оставьте пустым для общей комнаты">
-                </div>
-                <button class="login-button" id="loginButton">Войти в чат</button>
+            <div class="form-group">
+                <label for="roomCode">Комната</label>
+                <input type="text" id="roomCode" placeholder="Общая комната" autocomplete="off">
             </div>
+            <button class="login-button" id="loginButton">Начать общение</button>
         </div>
     </div>
-    
-    <!-- Основной интерфейс чата -->
-    <div class="chat-container" id="chatContainer" style="display: none;">
-        <!-- Боковая панель пользователей -->
-        <div class="users-sidebar">
-            <div class="sidebar-header">
-                <h2>P2P Chat</h2>
-                <p>Комната: <span id="currentRoom">общая</span></p>
-                <button class="theme-toggle" id="themeToggle">
-                    <i class="fas fa-moon"></i>
+
+    <!-- Main Chat Interface -->
+    <div class="app-container" id="appContainer" style="display: none;">
+        <!-- Header -->
+        <div class="chat-header">
+            <div class="header-left">
+                <button class="back-button" id="backButton">
+                    <i class="fas fa-arrow-left"></i>
                 </button>
+                <div class="user-avatar" id="currentUserAvatar">U</div>
+                <div class="chat-info">
+                    <h2 id="chatTitle">Общий чат</h2>
+                    <p id="chatStatus">онлайн</p>
+                </div>
             </div>
-            
-            <div class="user-info">
-                <div class="user-avatar" id="currentUserAvatar">Я</div>
-                <div class="user-name" id="currentUserName">Пользователь</div>
-            </div>
-            
-            <div class="online-users">
-                <h3>Действия:</h3>
-                <div class="user-item" id="copyRoomLink">
-                    <div class="user-avatar" style="background: linear-gradient(135deg, #667eea, #764ba2);">
-                        <i class="fas fa-link"></i>
-                    </div>
-                    <span>Скопировать ссылку</span>
-                </div>
-                <div class="user-item" id="clearChat">
-                    <div class="user-avatar" style="background: linear-gradient(135deg, #ff6b6b, #ee5a24);">
-                        <i class="fas fa-trash"></i>
-                    </div>
-                    <span>Очистить чат</span>
-                </div>
-                <div class="user-item" id="exportChat">
-                    <div class="user-avatar" style="background: linear-gradient(135deg, #43a047, #2e7d32);">
-                        <i class="fas fa-download"></i>
-                    </div>
-                    <span>Экспорт истории</span>
-                </div>
-                
-                <h3 style="margin-top: 20px;">Информация:</h3>
-                <div class="user-item">
-                    <div class="user-avatar" style="background: linear-gradient(135deg, #ab47bc, #8e24aa);">
-                        <i class="fas fa-database"></i>
-                    </div>
-                    <span>Сообщений: <span id="messageCount">0</span></span>
-                </div>
+            <div class="header-actions">
+                <i class="fas fa-phone"></i>
+                <i class="fas fa-video"></i>
+                <i class="fas fa-ellipsis-v"></i>
             </div>
         </div>
-        
-        <!-- Область чата -->
-        <div class="chat-area">
-            <div class="chat-header">
-                <div class="chat-info">
-                    <h3>Общий чат</h3>
-                    <p id="onlineStatus">Локальное хранилище</p>
-                </div>
-                <div class="chat-actions">
-                    <i class="fas fa-sync-alt" id="refreshChat" title="Обновить чат"></i>
-                    <i class="fas fa-info-circle" id="showInfo" title="Информация"></i>
-                </div>
+
+        <!-- Messages -->
+        <div class="messages-container" id="messagesContainer">
+            <div class="system-message">
+                Добро пожаловать! Сообщения сохраняются в вашем браузере.
             </div>
-            
-            <div class="messages-container" id="messagesContainer">
-                <div class="system-message">
-                    Добро пожаловать в чат! Сообщения сохраняются в вашем браузере.
-                </div>
-                <div class="system-message">
-                    Чтобы общаться с другом, отправьте ему ссылку на эту страницу.
-                </div>
+            <div class="system-message">
+                Отправьте ссылку другу для совместного общения.
             </div>
-            
-            <div class="input-container">
-                <div class="input-actions">
-                    <i class="fas fa-smile" id="emojiButton"></i>
-                    <i class="fas fa-paperclip" id="attachButton"></i>
-                </div>
-                <input type="text" class="message-input" id="messageInput" placeholder="Введите сообщение...">
-                <div class="send-button" id="sendButton">
-                    <i class="fas fa-paper-plane"></i>
-                </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
             </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-container">
+            <div class="input-actions">
+                <i class="fas fa-smile"></i>
+                <i class="fas fa-paperclip"></i>
+            </div>
+            <input type="text" class="message-input" id="messageInput" placeholder="Сообщение..." autocomplete="off">
+            <button class="send-button" id="sendButton">
+                <i class="fas fa-paper-plane"></i>
+            </button>
         </div>
     </div>
 
     <script>
+        // Mobile-optimized chat functionality
         document.addEventListener('DOMContentLoaded', function() {
-            // Элементы DOM
+            // DOM Elements
             const loginOverlay = document.getElementById('loginOverlay');
-            const chatContainer = document.getElementById('chatContainer');
+            const appContainer = document.getElementById('appContainer');
             const loginButton = document.getElementById('loginButton');
             const usernameInput = document.getElementById('username');
             const userAvatarSelect = document.getElementById('userAvatar');
             const roomCodeInput = document.getElementById('roomCode');
             const currentUserAvatar = document.getElementById('currentUserAvatar');
-            const currentUserName = document.getElementById('currentUserName');
-            const currentRoom = document.getElementById('currentRoom');
+            const chatTitle = document.getElementById('chatTitle');
             const messagesContainer = document.getElementById('messagesContainer');
             const messageInput = document.getElementById('messageInput');
             const sendButton = document.getElementById('sendButton');
-            const themeToggle = document.getElementById('themeToggle');
-            const connectionStatus = document.getElementById('connectionStatus');
-            const messageCount = document.getElementById('messageCount');
-            const copyRoomLink = document.getElementById('copyRoomLink');
-            const clearChat = document.getElementById('clearChat');
-            const exportChat = document.getElementById('exportChat');
-            const refreshChat = document.getElementById('refreshChat');
-            const showInfo = document.getElementById('showInfo');
+            const typingIndicator = document.getElementById('typingIndicator');
+            const backButton = document.getElementById('backButton');
 
-            // Переменные состояния
+            // State
             let currentUser = null;
-            let currentTheme = 'light';
-            let currentRoomId = 'general';
-            let messageIdCounter = 1;
+            let currentRoom = 'general';
+            let isTyping = false;
+            let typingTimer = null;
 
-            // Инициализация
+            // Initialize
             function init() {
-                loadTheme();
                 setupEventListeners();
-                generateRoomCodeIfNeeded();
+                loadRoomFromURL();
+                autoFocusInput();
             }
 
-            // Загрузка темы
-            function loadTheme() {
-                const savedTheme = localStorage.getItem('chat-theme');
-                if (savedTheme) {
-                    currentTheme = savedTheme;
-                    document.documentElement.setAttribute('data-theme', currentTheme);
-                    updateThemeIcon();
-                }
-            }
-
-            // Настройка обработчиков событий
+            // Mobile-optimized event listeners
             function setupEventListeners() {
-                // Кнопка входа
+                // Login
                 loginButton.addEventListener('click', handleLogin);
-                
-                // Отправка сообщения
+                usernameInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') handleLogin();
+                });
+
+                // Message sending
                 sendButton.addEventListener('click', sendMessage);
                 messageInput.addEventListener('keypress', (e) => {
                     if (e.key === 'Enter') sendMessage();
                 });
-                
-                // Переключение темы
-                themeToggle.addEventListener('click', toggleTheme);
-                
-                // Действия чата
-                copyRoomLink.addEventListener('click', copyRoomLinkToClipboard);
-                clearChat.addEventListener('click', clearChatHistory);
-                exportChat.addEventListener('click', exportChatHistory);
-                refreshChat.addEventListener('click', loadChatHistory);
-                showInfo.addEventListener('click', showChatInfo);
-                
-                // Загрузка истории при изменении хранилища (для синхронизации между вкладками)
-                window.addEventListener('storage', function(e) {
-                    if (e.key === `chat-messages-${currentRoomId}`) {
-                        loadChatHistory();
-                    }
-                });
+
+                // Typing detection
+                messageInput.addEventListener('input', handleTyping);
+
+                // Back button (for future navigation)
+                backButton.addEventListener('click', goBack);
+
+                // Touch optimizations
+                document.addEventListener('touchstart', function() {
+                    // Add touch feedback
+                }, { passive: true });
+
+                // Handle virtual keyboard
+                window.addEventListener('resize', handleResize);
             }
 
-            // Генерация кода комнаты если нужно
-            function generateRoomCodeIfNeeded() {
-                const urlParams = new URLSearchParams(window.location.search);
-                const room = urlParams.get('room');
-                
-                if (room) {
-                    roomCodeInput.value = room;
-                } else {
-                    // Автогенерация простого кода для новой комнаты
-                    roomCodeInput.value = Math.random().toString(36).substring(2, 8);
-                }
-            }
-
-            // Обработчик входа
+            // Handle login
             function handleLogin() {
                 const username = usernameInput.value.trim();
                 const avatarColor = userAvatarSelect.value;
                 const roomCode = roomCodeInput.value.trim() || 'general';
-                
+
                 if (!username) {
-                    alert('Пожалуйста, введите ваше имя');
+                    showMobileAlert('Пожалуйста, введите ваше имя');
                     return;
                 }
-                
+
                 currentUser = {
                     name: username,
-                    avatar: `linear-gradient(135deg, ${avatarColor}, ${darkenColor(avatarColor, 20)})`,
-                    id: generateUserId()
+                    avatar: avatarColor,
+                    id: generateId()
                 };
-                
-                currentRoomId = roomCode;
-                
-                // Обновление интерфейса
-                currentUserName.textContent = username;
-                currentUserAvatar.textContent = username.charAt(0);
-                currentUserAvatar.style.background = currentUser.avatar;
-                currentRoom.textContent = roomCode;
-                
-                // Переход к чату
+
+                currentRoom = roomCode;
+
+                // Update UI
+                currentUserAvatar.textContent = username.charAt(0).toUpperCase();
+                currentUserAvatar.style.background = `linear-gradient(135deg, ${avatarColor}, ${darkenColor(avatarColor, 20)})`;
+                chatTitle.textContent = roomCode === 'general' ? 'Общий чат' : `Комната: ${roomCode}`;
+
+                // Switch to chat
                 loginOverlay.style.display = 'none';
-                chatContainer.style.display = 'flex';
-                
-                // Загрузка истории чата
-                loadChatHistory();
-                
-                // Добавление приветственного сообщения
-                addSystemMessage(`Вы присоединились к комнате "${roomCode}"`);
+                appContainer.style.display = 'flex';
+
+                // Load messages
+                loadMessages();
+
+                // Show welcome message
+                addSystemMessage(`Вы в комнате "${roomCode}"`);
             }
 
-            // Генерация ID пользователя
-            function generateUserId() {
-                return 'user_' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-            }
-
-            // Отправка сообщения
+            // Send message
             function sendMessage() {
                 const text = messageInput.value.trim();
                 if (!text || !currentUser) return;
-                
+
                 const message = {
-                    id: Date.now().toString() + '_' + (messageIdCounter++),
+                    id: Date.now(),
                     text: text,
                     sender: currentUser.name,
                     userId: currentUser.id,
                     timestamp: Date.now(),
-                    room: currentRoomId
+                    room: currentRoom
                 };
-                
+
                 saveMessage(message);
                 displayMessage(message, true);
                 messageInput.value = '';
-                
-                // Обновление счетчика сообщений
-                updateMessageCount();
+
+                // Clear typing indicator
+                clearTyping();
             }
 
-            // Сохранение сообщения в localStorage
+            // Typing detection
+            function handleTyping() {
+                if (!isTyping) {
+                    isTyping = true;
+                    // In a real app, you'd send typing status to other users
+                }
+
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(() => {
+                    isTyping = false;
+                    // Stop typing indicator
+                }, 1000);
+            }
+
+            function clearTyping() {
+                isTyping = false;
+                clearTimeout(typingTimer);
+            }
+
+            // Save message to localStorage
             function saveMessage(message) {
-                const key = `chat-messages-${currentRoomId}`;
+                const key = `chat_${currentRoom}`;
                 let messages = JSON.parse(localStorage.getItem(key) || '[]');
                 
                 messages.push(message);
                 
-                // Ограничение истории (последние 500 сообщений)
-                if (messages.length > 500) {
-                    messages = messages.slice(-500);
+                // Keep only last 200 messages
+                if (messages.length > 200) {
+                    messages = messages.slice(-200);
                 }
                 
                 localStorage.setItem(key, JSON.stringify(messages));
-                
-                // Триггер события storage для синхронизации между вкладками
-                window.dispatchEvent(new Event('storage'));
             }
 
-            // Загрузка истории чата
-            function loadChatHistory() {
-                const key = `chat-messages-${currentRoomId}`;
+            // Load messages from localStorage
+            function loadMessages() {
+                const key = `chat_${currentRoom}`;
                 const messages = JSON.parse(localStorage.getItem(key) || '[]');
                 
                 messagesContainer.innerHTML = '';
                 
-                // Добавляем системные сообщения
-                const welcomeMessage1 = document.createElement('div');
-                welcomeMessage1.className = 'system-message';
-                welcomeMessage1.textContent = 'Добро пожаловать в чат! Сообщения сохраняются в вашем браузере.';
-                messagesContainer.appendChild(welcomeMessage1);
+                // Add welcome messages
+                addSystemMessage('Добро пожаловать! Сообщения сохраняются в вашем браузере.');
+                addSystemMessage('Отправьте ссылку другу для совместного общения.');
                 
-                const welcomeMessage2 = document.createElement('div');
-                welcomeMessage2.className = 'system-message';
-                welcomeMessage2.textContent = 'Чтобы общаться с другом, отправьте ему ссылку на эту страницу.';
-                messagesContainer.appendChild(welcomeMessage2);
-                
-                // Добавляем сообщения из истории
+                // Display messages
                 messages.forEach(message => {
                     displayMessage(message, false);
                 });
-                
-                // Прокрутка вниз
-                messagesContainer.scrollTop = messagesContainer.scrollHeight;
-                
-                // Обновление счетчика
-                updateMessageCount();
+
+                // Scroll to bottom
+                scrollToBottom();
             }
 
-            // Отображение сообщения
+            // Display message
             function displayMessage(message, animate) {
                 const messageDiv = document.createElement('div');
                 const isMyMessage = message.userId === currentUser.id;
+                
                 messageDiv.className = `message ${isMyMessage ? 'my-message' : 'their-message'}`;
                 
                 if (!isMyMessage) {
@@ -855,136 +750,90 @@
                     messageDiv.appendChild(senderDiv);
                 }
                 
-                const messageText = document.createElement('div');
-                messageText.className = 'message-text';
-                messageText.textContent = message.text;
+                const textDiv = document.createElement('div');
+                textDiv.className = 'message-text';
+                textDiv.textContent = message.text;
+                messageDiv.appendChild(textDiv);
                 
-                const messageTime = document.createElement('div');
-                messageTime.className = 'message-time';
-                messageTime.textContent = formatTime(message.timestamp);
-                
-                messageDiv.appendChild(messageText);
-                messageDiv.appendChild(messageTime);
+                const timeDiv = document.createElement('div');
+                timeDiv.className = 'message-time';
+                timeDiv.textContent = formatTime(message.timestamp);
+                messageDiv.appendChild(timeDiv);
                 
                 if (animate) {
-                    messageDiv.style.animation = 'fadeIn 0.3s ease';
+                    messageDiv.style.animation = 'messageSlide 0.3s ease-out';
                 }
                 
                 messagesContainer.appendChild(messageDiv);
                 
-                // Прокрутка вниз для новых сообщений
                 if (animate) {
-                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    scrollToBottom();
                 }
             }
 
-            // Добавление системного сообщения
+            // Add system message
             function addSystemMessage(text) {
                 const systemDiv = document.createElement('div');
                 systemDiv.className = 'system-message';
                 systemDiv.textContent = text;
-                systemDiv.style.animation = 'fadeIn 0.3s ease';
                 messagesContainer.appendChild(systemDiv);
-                messagesContainer.scrollTop = messagesContainer.scrollHeight;
             }
 
-            // Обновление счетчика сообщений
-            function updateMessageCount() {
-                const key = `chat-messages-${currentRoomId}`;
-                const messages = JSON.parse(localStorage.getItem(key) || '[]');
-                messageCount.textContent = messages.length;
+            // Scroll to bottom
+            function scrollToBottom() {
+                setTimeout(() => {
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }, 100);
             }
 
-            // Копирование ссылки на комнату
-            function copyRoomLinkToClipboard() {
-                const url = new URL(window.location.href);
-                url.searchParams.set('room', currentRoomId);
-                
-                navigator.clipboard.writeText(url.toString())
-                    .then(() => {
-                        addSystemMessage('Ссылка на комнату скопирована в буфер обмена!');
-                    })
-                    .catch(() => {
-                        // Fallback для старых браузеров
-                        const tempInput = document.createElement('input');
-                        tempInput.value = url.toString();
-                        document.body.appendChild(tempInput);
-                        tempInput.select();
-                        document.execCommand('copy');
-                        document.body.removeChild(tempInput);
-                        addSystemMessage('Ссылка на комнату скопирована в буфер обмена!');
-                    });
+            // Mobile alert
+            function showMobileAlert(message) {
+                // Simple mobile-friendly alert
+                alert(message);
             }
 
-            // Очистка истории чата
-            function clearChatHistory() {
-                if (confirm('Вы уверены, что хотите очистить всю историю чата?')) {
-                    const key = `chat-messages-${currentRoomId}`;
-                    localStorage.removeItem(key);
-                    loadChatHistory();
-                    addSystemMessage('История чата очищена');
+            // Handle resize (virtual keyboard)
+            function handleResize() {
+                if (document.activeElement === messageInput) {
+                    scrollToBottom();
                 }
             }
 
-            // Экспорт истории чата
-            function exportChatHistory() {
-                const key = `chat-messages-${currentRoomId}`;
-                const messages = JSON.parse(localStorage.getItem(key) || '[]');
-                
-                const chatData = {
-                    room: currentRoomId,
-                    exportDate: new Date().toISOString(),
-                    messageCount: messages.length,
-                    messages: messages
-                };
-                
-                const dataStr = JSON.stringify(chatData, null, 2);
-                const dataBlob = new Blob([dataStr], {type: 'application/json'});
-                
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(dataBlob);
-                link.download = `chat-export-${currentRoomId}-${new Date().toISOString().split('T')[0]}.json`;
-                link.click();
-                
-                addSystemMessage('История чата экспортирована');
+            // Auto-focus input on mobile
+            function autoFocusInput() {
+                if ('virtualKeyboard' in navigator) {
+                    // Support for Virtual Keyboard API
+                    messageInput.focus();
+                }
             }
 
-            // Показать информацию о чате
-            function showChatInfo() {
-                const key = `chat-messages-${currentRoomId}`;
-                const messages = JSON.parse(localStorage.getItem(key) || '[]');
-                
-                const info = `
-Комната: ${currentRoomId}
-Сообщений: ${messages.length}
-Пользователь: ${currentUser.name}
-Размер данных: ${new Blob([JSON.stringify(messages)]).size} байт
-                `.trim();
-                
-                alert(info);
+            // Load room from URL
+            function loadRoomFromURL() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const room = urlParams.get('room');
+                if (room) {
+                    roomCodeInput.value = room;
+                }
             }
 
-            // Переключение темы
-            function toggleTheme() {
-                currentTheme = currentTheme === 'light' ? 'dark' : 'light';
-                document.documentElement.setAttribute('data-theme', currentTheme);
-                localStorage.setItem('chat-theme', currentTheme);
-                updateThemeIcon();
+            // Navigation
+            function goBack() {
+                // Future navigation implementation
             }
 
-            // Обновление иконки темы
-            function updateThemeIcon() {
-                const icon = themeToggle.querySelector('i');
-                icon.className = currentTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            // Utility functions
+            function generateId() {
+                return 'user_' + Math.random().toString(36).substr(2, 9);
             }
 
-            // Форматирование времени
             function formatTime(timestamp) {
                 const date = new Date(timestamp);
-                return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                return date.toLocaleTimeString('ru-RU', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
             }
 
-            // Функция для затемнения цвета
             function darkenColor(color, percent) {
                 const num = parseInt(color.replace("#", ""), 16);
                 const amt = Math.round(2.55 * percent);
@@ -996,19 +845,8 @@
                     (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
             }
 
-            // Автоматическая загрузка комнаты из URL
-            function loadRoomFromURL() {
-                const urlParams = new URLSearchParams(window.location.search);
-                const room = urlParams.get('room');
-                
-                if (room) {
-                    roomCodeInput.value = room;
-                }
-            }
-
-            // Инициализация при загрузке
+            // Initialize the app
             init();
-            loadRoomFromURL();
         });
     </script>
 </body>
