@@ -2,852 +2,315 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Мобильный Чат</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarkNet Aesthetic</title>
     <style>
-        /* CSS Variables for theming */
-        :root {
-            --bg-primary: #ffffff;
-            --bg-secondary: #f8f9fa;
-            --bg-tertiary: #f0f2f5;
-            --text-primary: #000000;
-            --text-secondary: #65676b;
-            --text-tertiary: #8a8d91;
-            --accent-color: #667eea;
-            --accent-hover: #5a6fd8;
-            --message-bg-my: #dcf8c6;
-            --message-bg-other: #ffffff;
-            --border-color: #e0e0e0;
-            --shadow-color: rgba(0, 0, 0, 0.1);
-            --online-indicator: #28a745;
-            --error-color: #ff4444;
-            --success-color: #00C851;
-            --safe-area-inset-top: env(safe-area-inset-top);
-            --safe-area-inset-bottom: env(safe-area-inset-bottom);
-        }
-
-        [data-theme="dark"] {
-            --bg-primary: #18191a;
-            --bg-secondary: #242526;
-            --bg-tertiary: #3a3b3c;
-            --text-primary: #e4e6eb;
-            --text-secondary: #b0b3b8;
-            --text-tertiary: #8a8d91;
-            --accent-color: #667eea;
-            --accent-hover: #5a6fd8;
-            --message-bg-my: #1e3a28;
-            --message-bg-other: #242526;
-            --border-color: #3e4042;
-            --shadow-color: rgba(0, 0, 0, 0.3);
-        }
-
-        /* Reset and base styles */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            height: 100vh;
-            height: 100dvh; /* Dynamic viewport height for mobile */
-            padding: 0;
-            overflow: hidden;
-            position: fixed;
-            width: 100%;
+            background-color: #0a0a0a;
+            color: #c0c0c0;
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+            overflow-x: hidden;
         }
 
-        /* Mobile-first container */
-        .app-container {
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            border-bottom: 2px solid #b30000;
+            padding: 20px 0;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #b30000, transparent);
+        }
+
+        h1 {
+            color: #b30000;
+            text-align: center;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px rgba(179, 0, 0, 0.5);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        nav a {
+            color: #c0c0c0;
+            text-decoration: none;
+            padding: 8px 15px;
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: #b30000;
+            border-color: #b30000;
+            box-shadow: 0 0 10px rgba(179, 0, 0, 0.3);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: #111;
+            border: 1px solid #222;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
             width: 100%;
             height: 100%;
-            background: var(--bg-primary);
-            display: flex;
-            flex-direction: column;
+            background: linear-gradient(90deg, transparent, rgba(179, 0, 0, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .card:hover::before {
+            left: 100%;
+        }
+
+        .card:hover {
+            border-color: #b30000;
+            box-shadow: 0 0 15px rgba(179, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #b30000;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            border-bottom: 1px solid #222;
+            padding-bottom: 10px;
+        }
+
+        .terminal {
+            background: #000;
+            border: 1px solid #b30000;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            margin-top: 30px;
             position: relative;
         }
 
-        /* Header - optimized for mobile */
-        .chat-header {
-            padding: 12px 16px;
-            padding-top: calc(12px + var(--safe-area-inset-top));
-            background: var(--bg-secondary);
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            min-height: 60px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex: 1;
-        }
-
-        .back-button {
-            background: none;
-            border: none;
-            font-size: 1.2rem;
-            color: var(--accent-color);
-            padding: 8px;
-            margin: -8px;
-            display: none;
-        }
-
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent-color), #764ba2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
+        .terminal-header {
+            background: #b30000;
+            color: #000;
+            padding: 5px 10px;
             font-weight: bold;
-            font-size: 1.1rem;
+            margin: -20px -20px 20px -20px;
         }
 
-        .chat-info h2 {
-            font-size: 1.1rem;
-            color: var(--text-primary);
-            margin-bottom: 2px;
-        }
-
-        .chat-info p {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 16px;
-            color: var(--text-secondary);
-        }
-
-        .header-actions i {
-            font-size: 1.2rem;
-            padding: 8px;
-        }
-
-        /* Messages area - optimized for touch */
-        .messages-container {
-            flex: 1;
-            overflow-y: auto;
-            padding: 16px;
-            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.02"><rect width="100" height="100" fill="gray"/></svg>');
-            background-size: 20px 20px;
-            -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
-            scroll-behavior: smooth;
-        }
-
-        [data-theme="dark"] .messages-container {
-            background-image: none;
-            background-color: var(--bg-primary);
-        }
-
-        .message {
-            max-width: 85%;
-            margin-bottom: 12px;
-            padding: 12px 16px;
-            border-radius: 18px;
-            position: relative;
-            animation: messageSlide 0.3s ease-out;
-            word-wrap: break-word;
+        .terminal-content {
+            color: #0f0;
             line-height: 1.4;
         }
 
-        @keyframes messageSlide {
-            from {
-                opacity: 0;
-                transform: translateY(20px) scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+        .terminal-content .command {
+            color: #b30000;
         }
 
-        .my-message {
-            margin-left: auto;
-            background: var(--message-bg-my);
-            border-bottom-right-radius: 6px;
+        .terminal-content .path {
+            color: #00b3b3;
         }
 
-        .their-message {
-            margin-right: auto;
-            background: var(--message-bg-other);
-            border-bottom-left-radius: 6px;
-            box-shadow: 0 1px 2px var(--shadow-color);
+        .blink {
+            animation: blink 1s infinite;
         }
 
-        .message-sender {
-            font-weight: 600;
-            font-size: 0.8rem;
-            margin-bottom: 4px;
-            color: var(--accent-color);
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
         }
 
-        .message-text {
-            font-size: 0.95rem;
-            color: var(--text-primary);
-        }
-
-        .message-time {
-            font-size: 0.7rem;
-            color: var(--text-tertiary);
-            text-align: right;
-            margin-top: 4px;
-        }
-
-        .system-message {
+        footer {
+            border-top: 1px solid #222;
+            padding: 20px 0;
             text-align: center;
-            color: var(--text-secondary);
+            color: #666;
             font-size: 0.8rem;
-            margin: 16px 0;
-            font-style: italic;
+            margin-top: 40px;
         }
 
-        /* Input area - mobile optimized */
-        .input-container {
-            padding: 12px 16px;
-            padding-bottom: calc(12px + var(--safe-area-inset-bottom));
-            background: var(--bg-secondary);
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            position: sticky;
-            bottom: 0;
+        .glitch {
+            position: relative;
+            display: inline-block;
         }
 
-        .input-actions {
-            display: flex;
-            gap: 16px;
-            color: var(--text-secondary);
-        }
-
-        .input-actions i {
-            font-size: 1.3rem;
-            padding: 8px;
-        }
-
-        .message-input {
-            flex: 1;
-            padding: 12px 16px;
-            border: none;
-            border-radius: 24px;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            font-size: 1rem;
-            outline: none;
-            min-height: 44px; /* Minimum touch target size */
-        }
-
-        .message-input::placeholder {
-            color: var(--text-tertiary);
-        }
-
-        .send-button {
-            background: var(--accent-color);
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 44px;
-            height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-            transition: all 0.2s ease;
-        }
-
-        .send-button:active {
-            transform: scale(0.95);
-            background: var(--accent-hover);
-        }
-
-        /* Login screen - mobile optimized */
-        .login-overlay {
-            position: fixed;
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
             top: 0;
             left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.8);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 1000;
-        }
-
-        .login-container {
-            background: var(--bg-primary);
-            border-radius: 16px;
-            padding: 24px;
             width: 100%;
-            max-width: 400px;
-            max-height: 90vh;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
+            height: 100%;
         }
 
-        .login-header {
-            text-align: center;
-            margin-bottom: 24px;
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #00ffff;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
         }
 
-        .login-header h1 {
-            color: var(--accent-color);
-            font-size: 1.5rem;
-            margin-bottom: 8px;
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #ff00ff;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
         }
 
-        .login-header p {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
+        @keyframes glitch-anim {
+            0% { clip: rect(42px, 9999px, 44px, 0); }
+            5% { clip: rect(12px, 9999px, 59px, 0); }
+            10% { clip: rect(48px, 9999px, 29px, 0); }
+            15% { clip: rect(42px, 9999px, 73px, 0); }
+            20% { clip: rect(63px, 9999px, 27px, 0); }
+            25% { clip: rect(34px, 9999px, 55px, 0); }
+            30% { clip: rect(86px, 9999px, 73px, 0); }
+            35% { clip: rect(20px, 9999px, 20px, 0); }
+            40% { clip: rect(26px, 9999px, 60px, 0); }
+            45% { clip: rect(25px, 9999px, 66px, 0); }
+            50% { clip: rect(57px, 9999px, 98px, 0); }
+            55% { clip: rect(5px, 9999px, 46px, 0); }
+            60% { clip: rect(82px, 9999px, 31px, 0); }
+            65% { clip: rect(54px, 9999px, 27px, 0); }
+            70% { clip: rect(28px, 9999px, 99px, 0); }
+            75% { clip: rect(45px, 9999px, 69px, 0); }
+            80% { clip: rect(23px, 9999px, 85px, 0); }
+            85% { clip: rect(54px, 9999px, 84px, 0); }
+            90% { clip: rect(45px, 9999px, 47px, 0); }
+            95% { clip: rect(37px, 9999px, 20px, 0); }
+            100% { clip: rect(4px, 9999px, 91px, 0); }
         }
 
-        .form-group {
-            margin-bottom: 16px;
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 100px, 0); }
+            5% { clip: rect(52px, 9999px, 74px, 0); }
+            10% { clip: rect(79px, 9999px, 85px, 0); }
+            15% { clip: rect(75px, 9999px, 5px, 0); }
+            20% { clip: rect(67px, 9999px, 61px, 0); }
+            25% { clip: rect(14px, 9999px, 79px, 0); }
+            30% { clip: rect(1px, 9999px, 66px, 0); }
+            35% { clip: rect(86px, 9999px, 30px, 0); }
+            40% { clip: rect(23px, 9999px, 98px, 0); }
+            45% { clip: rect(85px, 9999px, 72px, 0); }
+            50% { clip: rect(71px, 9999px, 75px, 0); }
+            55% { clip: rect(2px, 9999px, 48px, 0); }
+            60% { clip: rect(30px, 9999px, 16px, 0); }
+            65% { clip: rect(59px, 9999px, 50px, 0); }
+            70% { clip: rect(41px, 9999px, 62px, 0); }
+            75% { clip: rect(2px, 9999px, 82px, 0); }
+            80% { clip: rect(47px, 9999px, 73px, 0); }
+            85% { clip: rect(3px, 9999px, 27px, 0); }
+            90% { clip: rect(26px, 9999px, 55px, 0); }
+            95% { clip: rect(42px, 9999px, 97px, 0); }
+            100% { clip: rect(38px, 9999px, 49px, 0); }
         }
 
-        .form-group label {
-            display: block;
-            margin-bottom: 6px;
-            color: var(--text-primary);
-            font-weight: 500;
-            font-size: 0.9rem;
-        }
-
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            padding: 14px 16px;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            font-size: 1rem;
-            outline: none;
-            min-height: 48px;
-        }
-
-        .login-button {
-            width: 100%;
-            background: var(--accent-color);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            padding: 16px;
-            font-size: 1rem;
-            font-weight: 600;
-            margin-top: 8px;
-            transition: background 0.2s ease;
-        }
-
-        .login-button:active {
-            background: var(--accent-hover);
-        }
-
-        /* Typing indicator */
-        .typing-indicator {
-            display: none;
-            padding: 12px 16px;
-            background: var(--message-bg-other);
-            border-radius: 18px;
-            margin-bottom: 12px;
-            width: fit-content;
-            border-bottom-left-radius: 6px;
-        }
-
-        .typing-dots {
-            display: flex;
-            gap: 4px;
-        }
-
-        .typing-dot {
-            width: 6px;
-            height: 6px;
-            background: var(--text-tertiary);
-            border-radius: 50%;
-            animation: typingBounce 1.4s infinite ease-in-out;
-        }
-
-        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-
-        @keyframes typingBounce {
-            0%, 80%, 100% { transform: scale(0.8); }
-            40% { transform: scale(1); }
-        }
-
-        /* Mobile-specific optimizations */
         @media (max-width: 768px) {
-            .app-container {
-                border-radius: 0;
+            .main-content {
+                grid-template-columns: 1fr;
             }
-
-            .chat-header {
-                padding: 12px;
-                padding-top: calc(12px + var(--safe-area-inset-top));
-            }
-
-            .messages-container {
-                padding: 12px;
-            }
-
-            .input-container {
-                padding: 12px;
-                padding-bottom: calc(12px + var(--safe-area-inset-bottom));
-            }
-
-            .message {
-                max-width: 90%;
-                padding: 10px 14px;
-            }
-
-            .input-actions {
-                gap: 12px;
-            }
-
-            /* Hide less important elements on mobile */
-            .header-actions i:not(.fa-phone):not(.fa-video) {
-                display: none;
-            }
-        }
-
-        /* Very small screens */
-        @media (max-width: 360px) {
-            .login-container {
-                padding: 20px;
-            }
-
-            .chat-header {
-                padding: 10px;
-                padding-top: calc(10px + var(--safe-area-inset-top));
-            }
-
-            .messages-container {
-                padding: 10px;
-            }
-
-            .message {
-                max-width: 95%;
-                padding: 8px 12px;
-            }
-        }
-
-        /* Landscape orientation */
-        @media (max-height: 500px) and (orientation: landscape) {
-            .chat-header {
-                padding: 8px 16px;
-            }
-
-            .messages-container {
-                padding: 8px 16px;
-            }
-
-            .input-container {
-                padding: 8px 16px;
-            }
-
-            .message {
-                margin-bottom: 8px;
-                padding: 8px 12px;
-            }
-        }
-
-        /* Prevent zoom on input focus for iOS */
-        @media screen and (max-width: 768px) {
-            input, select, textarea {
-                font-size: 16px; /* Prevents zoom on iOS */
-            }
-        }
-
-        /* High DPI screens optimization */
-        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
-            .message {
-                -webkit-font-smoothing: antialiased;
+            
+            nav {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
             }
         }
     </style>
 </head>
 <body>
-    <!-- Login Screen -->
-    <div class="login-overlay" id="loginOverlay">
-        <div class="login-container">
-            <div class="login-header">
-                <h1>💬 Мобильный Чат</h1>
-                <p>Общайтесь в реальном времени</p>
+    <div class="container">
+        <header>
+            <h1 class="glitch" data-text="DARKNET ACCESS">DARKNET ACCESS</h1>
+            <div class="subtitle">// АНОНИМНЫЙ ДОСТУП К СЕТИ</div>
+            <nav>
+                <a href="#">ГЛАВНАЯ</a>
+                <a href="#">СЕРВИСЫ</a>
+                <a href="#">ФОРУМ</a>
+                <a href="#">КОНТАКТЫ</a>
+            </nav>
+        </header>
+
+        <div class="main-content">
+            <div class="card">
+                <h2>О СИСТЕМЕ</h2>
+                <p>Добро пожаловать в защищенную сеть. Все соединения зашифрованы, трафик анонимизирован. Ваша активность не отслеживается.</p>
+                <p>Система обеспечивает полную конфиденциальность и безопасность передачи данных. Используются протоколы высшего уровня защиты.</p>
+                <p>Для доступа к скрытым ресурсам требуется специальная авторизация.</p>
             </div>
-            <div class="form-group">
-                <label for="username">Ваше имя</label>
-                <input type="text" id="username" placeholder="Введите ваше имя" autocomplete="name">
+
+            <div class="card">
+                <h2>СТАТУС СИСТЕМЫ</h2>
+                <p>✓ Соединение установлено</p>
+                <p>✓ Анонимизация активна</p>
+                <p>✓ Шифрование: AES-256</p>
+                <p>✓ VPN-туннель: стабилен</p>
+                <p>✓ Уровень угроз: низкий</p>
+                <p>✓ Последнее обновление: сегодня, 23:45</p>
             </div>
-            <div class="form-group">
-                <label for="userAvatar">Цвет аватара</label>
-                <select id="userAvatar">
-                    <option value="#667eea">Синий</option>
-                    <option value="#ff6b6b">Красный</option>
-                    <option value="#43a047">Зеленый</option>
-                    <option value="#ab47bc">Фиолетовый</option>
-                    <option value="#ffa726">Оранжевый</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="roomCode">Комната</label>
-                <input type="text" id="roomCode" placeholder="Общая комната" autocomplete="off">
-            </div>
-            <button class="login-button" id="loginButton">Начать общение</button>
         </div>
+
+        <div class="terminal">
+            <div class="terminal-header">ТЕРМИНАЛ ДОСТУПА</div>
+            <div class="terminal-content">
+                <p><span class="path">user@darknet:~$</span> <span class="command">connect --secure --anonymous</span></p>
+                <p>Установка защищенного соединения...</p>
+                <p>✓ Маршрутизация через узлы: 5/5</p>
+                <p>✓ Шифрование канала: успешно</p>
+                <p>✓ Анонимизация: активирована</p>
+                <p>Добро пожаловать в сеть.</p>
+                <p><span class="path">user@darknet:~$</span> <span class="blink">_</span></p>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2023 DarkNet Access. Все права защищены. Анонимность - наша философия.</p>
+            <p>Вход в систему отслеживается в целях безопасности.</p>
+        </footer>
     </div>
-
-    <!-- Main Chat Interface -->
-    <div class="app-container" id="appContainer" style="display: none;">
-        <!-- Header -->
-        <div class="chat-header">
-            <div class="header-left">
-                <button class="back-button" id="backButton">
-                    <i class="fas fa-arrow-left"></i>
-                </button>
-                <div class="user-avatar" id="currentUserAvatar">U</div>
-                <div class="chat-info">
-                    <h2 id="chatTitle">Общий чат</h2>
-                    <p id="chatStatus">онлайн</p>
-                </div>
-            </div>
-            <div class="header-actions">
-                <i class="fas fa-phone"></i>
-                <i class="fas fa-video"></i>
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </div>
-
-        <!-- Messages -->
-        <div class="messages-container" id="messagesContainer">
-            <div class="system-message">
-                Добро пожаловать! Сообщения сохраняются в вашем браузере.
-            </div>
-            <div class="system-message">
-                Отправьте ссылку другу для совместного общения.
-            </div>
-        </div>
-
-        <!-- Typing Indicator -->
-        <div class="typing-indicator" id="typingIndicator">
-            <div class="typing-dots">
-                <div class="typing-dot"></div>
-                <div class="typing-dot"></div>
-                <div class="typing-dot"></div>
-            </div>
-        </div>
-
-        <!-- Input Area -->
-        <div class="input-container">
-            <div class="input-actions">
-                <i class="fas fa-smile"></i>
-                <i class="fas fa-paperclip"></i>
-            </div>
-            <input type="text" class="message-input" id="messageInput" placeholder="Сообщение..." autocomplete="off">
-            <button class="send-button" id="sendButton">
-                <i class="fas fa-paper-plane"></i>
-            </button>
-        </div>
-    </div>
-
-    <script>
-        // Mobile-optimized chat functionality
-        document.addEventListener('DOMContentLoaded', function() {
-            // DOM Elements
-            const loginOverlay = document.getElementById('loginOverlay');
-            const appContainer = document.getElementById('appContainer');
-            const loginButton = document.getElementById('loginButton');
-            const usernameInput = document.getElementById('username');
-            const userAvatarSelect = document.getElementById('userAvatar');
-            const roomCodeInput = document.getElementById('roomCode');
-            const currentUserAvatar = document.getElementById('currentUserAvatar');
-            const chatTitle = document.getElementById('chatTitle');
-            const messagesContainer = document.getElementById('messagesContainer');
-            const messageInput = document.getElementById('messageInput');
-            const sendButton = document.getElementById('sendButton');
-            const typingIndicator = document.getElementById('typingIndicator');
-            const backButton = document.getElementById('backButton');
-
-            // State
-            let currentUser = null;
-            let currentRoom = 'general';
-            let isTyping = false;
-            let typingTimer = null;
-
-            // Initialize
-            function init() {
-                setupEventListeners();
-                loadRoomFromURL();
-                autoFocusInput();
-            }
-
-            // Mobile-optimized event listeners
-            function setupEventListeners() {
-                // Login
-                loginButton.addEventListener('click', handleLogin);
-                usernameInput.addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') handleLogin();
-                });
-
-                // Message sending
-                sendButton.addEventListener('click', sendMessage);
-                messageInput.addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') sendMessage();
-                });
-
-                // Typing detection
-                messageInput.addEventListener('input', handleTyping);
-
-                // Back button (for future navigation)
-                backButton.addEventListener('click', goBack);
-
-                // Touch optimizations
-                document.addEventListener('touchstart', function() {
-                    // Add touch feedback
-                }, { passive: true });
-
-                // Handle virtual keyboard
-                window.addEventListener('resize', handleResize);
-            }
-
-            // Handle login
-            function handleLogin() {
-                const username = usernameInput.value.trim();
-                const avatarColor = userAvatarSelect.value;
-                const roomCode = roomCodeInput.value.trim() || 'general';
-
-                if (!username) {
-                    showMobileAlert('Пожалуйста, введите ваше имя');
-                    return;
-                }
-
-                currentUser = {
-                    name: username,
-                    avatar: avatarColor,
-                    id: generateId()
-                };
-
-                currentRoom = roomCode;
-
-                // Update UI
-                currentUserAvatar.textContent = username.charAt(0).toUpperCase();
-                currentUserAvatar.style.background = `linear-gradient(135deg, ${avatarColor}, ${darkenColor(avatarColor, 20)})`;
-                chatTitle.textContent = roomCode === 'general' ? 'Общий чат' : `Комната: ${roomCode}`;
-
-                // Switch to chat
-                loginOverlay.style.display = 'none';
-                appContainer.style.display = 'flex';
-
-                // Load messages
-                loadMessages();
-
-                // Show welcome message
-                addSystemMessage(`Вы в комнате "${roomCode}"`);
-            }
-
-            // Send message
-            function sendMessage() {
-                const text = messageInput.value.trim();
-                if (!text || !currentUser) return;
-
-                const message = {
-                    id: Date.now(),
-                    text: text,
-                    sender: currentUser.name,
-                    userId: currentUser.id,
-                    timestamp: Date.now(),
-                    room: currentRoom
-                };
-
-                saveMessage(message);
-                displayMessage(message, true);
-                messageInput.value = '';
-
-                // Clear typing indicator
-                clearTyping();
-            }
-
-            // Typing detection
-            function handleTyping() {
-                if (!isTyping) {
-                    isTyping = true;
-                    // In a real app, you'd send typing status to other users
-                }
-
-                clearTimeout(typingTimer);
-                typingTimer = setTimeout(() => {
-                    isTyping = false;
-                    // Stop typing indicator
-                }, 1000);
-            }
-
-            function clearTyping() {
-                isTyping = false;
-                clearTimeout(typingTimer);
-            }
-
-            // Save message to localStorage
-            function saveMessage(message) {
-                const key = `chat_${currentRoom}`;
-                let messages = JSON.parse(localStorage.getItem(key) || '[]');
-                
-                messages.push(message);
-                
-                // Keep only last 200 messages
-                if (messages.length > 200) {
-                    messages = messages.slice(-200);
-                }
-                
-                localStorage.setItem(key, JSON.stringify(messages));
-            }
-
-            // Load messages from localStorage
-            function loadMessages() {
-                const key = `chat_${currentRoom}`;
-                const messages = JSON.parse(localStorage.getItem(key) || '[]');
-                
-                messagesContainer.innerHTML = '';
-                
-                // Add welcome messages
-                addSystemMessage('Добро пожаловать! Сообщения сохраняются в вашем браузере.');
-                addSystemMessage('Отправьте ссылку другу для совместного общения.');
-                
-                // Display messages
-                messages.forEach(message => {
-                    displayMessage(message, false);
-                });
-
-                // Scroll to bottom
-                scrollToBottom();
-            }
-
-            // Display message
-            function displayMessage(message, animate) {
-                const messageDiv = document.createElement('div');
-                const isMyMessage = message.userId === currentUser.id;
-                
-                messageDiv.className = `message ${isMyMessage ? 'my-message' : 'their-message'}`;
-                
-                if (!isMyMessage) {
-                    const senderDiv = document.createElement('div');
-                    senderDiv.className = 'message-sender';
-                    senderDiv.textContent = message.sender;
-                    messageDiv.appendChild(senderDiv);
-                }
-                
-                const textDiv = document.createElement('div');
-                textDiv.className = 'message-text';
-                textDiv.textContent = message.text;
-                messageDiv.appendChild(textDiv);
-                
-                const timeDiv = document.createElement('div');
-                timeDiv.className = 'message-time';
-                timeDiv.textContent = formatTime(message.timestamp);
-                messageDiv.appendChild(timeDiv);
-                
-                if (animate) {
-                    messageDiv.style.animation = 'messageSlide 0.3s ease-out';
-                }
-                
-                messagesContainer.appendChild(messageDiv);
-                
-                if (animate) {
-                    scrollToBottom();
-                }
-            }
-
-            // Add system message
-            function addSystemMessage(text) {
-                const systemDiv = document.createElement('div');
-                systemDiv.className = 'system-message';
-                systemDiv.textContent = text;
-                messagesContainer.appendChild(systemDiv);
-            }
-
-            // Scroll to bottom
-            function scrollToBottom() {
-                setTimeout(() => {
-                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-                }, 100);
-            }
-
-            // Mobile alert
-            function showMobileAlert(message) {
-                // Simple mobile-friendly alert
-                alert(message);
-            }
-
-            // Handle resize (virtual keyboard)
-            function handleResize() {
-                if (document.activeElement === messageInput) {
-                    scrollToBottom();
-                }
-            }
-
-            // Auto-focus input on mobile
-            function autoFocusInput() {
-                if ('virtualKeyboard' in navigator) {
-                    // Support for Virtual Keyboard API
-                    messageInput.focus();
-                }
-            }
-
-            // Load room from URL
-            function loadRoomFromURL() {
-                const urlParams = new URLSearchParams(window.location.search);
-                const room = urlParams.get('room');
-                if (room) {
-                    roomCodeInput.value = room;
-                }
-            }
-
-            // Navigation
-            function goBack() {
-                // Future navigation implementation
-            }
-
-            // Utility functions
-            function generateId() {
-                return 'user_' + Math.random().toString(36).substr(2, 9);
-            }
-
-            function formatTime(timestamp) {
-                const date = new Date(timestamp);
-                return date.toLocaleTimeString('ru-RU', { 
-                    hour: '2-digit', 
-                    minute: '2-digit' 
-                });
-            }
-
-            function darkenColor(color, percent) {
-                const num = parseInt(color.replace("#", ""), 16);
-                const amt = Math.round(2.55 * percent);
-                const R = (num >> 16) - amt;
-                const G = (num >> 8 & 0x00FF) - amt;
-                const B = (num & 0x0000FF) - amt;
-                return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
-                    (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
-                    (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
-            }
-
-            // Initialize the app
-            init();
-        });
-    </script>
 </body>
 </html>
